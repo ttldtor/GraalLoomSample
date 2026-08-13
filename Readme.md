@@ -316,3 +316,70 @@ Average resume + join:      96.550 ms
 ```
 
 </details>
+
+## 7. AOT + `-march=native` + `-O3` (Oracle GraalVM)
+
+```powershell
+.\mvnw.cmd "-Pnative,native-perf,O3" clean package
+.\target\Sample.exe loom 100000 5
+```
+
+<details>
+<summary>Output</summary>
+<br>
+
+```text
+Java: 25.0.4+7-LTS-jvmci-25.2-b20
+VM:   Substrate VM
+Threads: 100,000
+Rounds:  5
+
+ 0: create=   3.876 ms, start+park= 225.237 ms, resume+join=  75.932 ms
+ 1: create=   2.013 ms, start+park= 465.532 ms, resume+join=  83.775 ms
+ 2: create=   2.327 ms, start+park= 171.883 ms, resume+join=  90.962 ms
+ 3: create=  40.606 ms, start+park= 210.578 ms, resume+join=  85.517 ms
+ 4: create=   2.380 ms, start+park= 165.772 ms, resume+join=  84.676 ms
+
+Average create:             10.240 ms
+Average start + park:      247.800 ms
+Average resume + join:      84.173 ms
+```
+
+</details>
+
+## 8. AOT + `-march=native` + `-O3` + PGO (Oracle GraalVM) + "memory management"
+
+```powershell
+.\mvnw.cmd "-Pnative,native-pgo-instrument,O3" clean package
+.\target\Sample.exe -Xms1g -Xmx1g -Xmn512m loom 100000 10
+.\mvnw.cmd "-Pnative,native-pgo,O3" clean package
+.\target\Sample.exe -Xms1g -Xmx1g -Xmn512m loom 100000 10
+```
+
+<details>
+<summary>Output</summary>
+<br>
+
+```text
+Java: 25.0.4+7-LTS-jvmci-25.2-b20
+VM:   Substrate VM
+Threads: 100,000
+Rounds:  10
+
+ 0: create=   4.200 ms, start+park=  45.144 ms, resume+join=  85.192 ms
+ 1: create=   4.052 ms, start+park=  45.426 ms, resume+join=  85.153 ms
+ 2: create=   3.788 ms, start+park=  45.670 ms, resume+join=  84.838 ms
+ 3: create=   4.460 ms, start+park=  45.482 ms, resume+join=  85.586 ms
+ 4: create=   6.394 ms, start+park=  45.909 ms, resume+join=  81.995 ms
+ 5: create=   1.752 ms, start+park=  46.080 ms, resume+join=  82.797 ms
+ 6: create=   1.819 ms, start+park=  46.299 ms, resume+join=  83.135 ms
+ 7: create=   1.897 ms, start+park=  45.954 ms, resume+join=  81.292 ms
+ 8: create=  24.565 ms, start+park=  46.452 ms, resume+join=  83.343 ms
+ 9: create=   1.681 ms, start+park=  46.345 ms, resume+join=  81.011 ms
+
+Average create:              5.461 ms
+Average start + park:       45.876 ms
+Average resume + join:      83.434 ms
+```
+
+</details>
